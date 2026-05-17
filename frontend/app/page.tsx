@@ -38,7 +38,7 @@ export default function Home() {
   }, [logs]);
 
   const handleGenerate = async () => {
-    if (!contractCode || !vulnDesc) return alert("Vui lòng nhập đủ mã nguồn và mô tả lỗi.");
+    if (!contractCode) return alert("Vui lòng nhập mã nguồn Smart Contract.");
     
     setIsProcessing(true);
     setLogs(["[WEB] Bắt đầu gửi yêu cầu tới Backend..."]);

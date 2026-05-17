@@ -4,6 +4,7 @@ from fastapi import FastAPI, BackgroundTasks, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from agent import run_poco_workflow
+from typing import Optional
 
 app = FastAPI(
     title="PoCo Web Agent API",
@@ -43,7 +44,7 @@ manager = ConnectionManager()
 class ExploitRequest(BaseModel):
     client_id: str          # ID kết nối socket để trả log về đúng trình duyệt
     contract_code: str      # Mã nguồn Smart Contract bị lỗi
-    vulnerability_desc: str # Lời mô tả lỗ hổng (Vulnerability Annotation)
+    vulnerability_desc: Optional[str] = "" # Lời mô tả lỗ hổng (Vulnerability Annotation)
 
 # 4. API Endpoints
 @app.get("/")

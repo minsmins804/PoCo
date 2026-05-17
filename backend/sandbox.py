@@ -16,13 +16,25 @@ class FoundrySandbox:
 
     def _init_foundry(self):
         # Chạy lệnh forge init để khởi tạo project rỗng
-        subprocess.run(["forge", "init", "--no-commit", "--force"], cwd=self.workspace, capture_output=True, shell=True)
+        result = subprocess.run(["forge", "init", "--no-git", "--force"], cwd=self.workspace, capture_output=True, shell=True)
+        
+        # FIX: Kiểm tra nếu lệnh forge thất bại để báo lỗi rõ ràng thay vì nuốt lỗi
+        if result.returncode != 0:
+            error_msg = result.stderr.decode('utf-8') if result.stderr else "Lệnh forge không tồn tại hoặc không thể chạy."
+            raise RuntimeError(f"[Foundry Error] Không thể khởi tạo Foundry project: {error_msg}. Hãy chắc chắn bạn đã cài đặt Foundry và đưa vào PATH.")
 
     def write_contract(self, filename: str, content: str, is_test: bool = False):
         target_dir = os.path.join(self.workspace, "test" if is_test else "src")
+        
+        # Chủ động tạo thư mục nếu nó chưa tồn tại
+        os.makedirs(target_dir, exist_ok=True)
+        
         file_path = os.path.join(target_dir, filename)
-        with open(file_path, "w") as f:
+        
+        # FIX: Thêm encoding="utf-8" vào hàm open để hỗ trợ tiếng Việt/Unicode
+        with open(file_path, "w", encoding="utf-8") as f:
             f.write(content)
+            
         return file_path
 
     def run_tests(self):
